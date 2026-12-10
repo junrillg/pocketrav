@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import TicketForm from './components/TicketForm.svelte';
   import TicketList from './components/TicketList.svelte';
   import { listTickets } from './lib/storage';
   import type { Ticket } from './lib/types';
@@ -41,8 +42,12 @@
     onEdit={(id) => go({ name: 'form', id })}
     onSettings={() => go({ name: 'settings' })}
   />
+{:else if view.name === 'form'}
+  {#key view.id}
+    <TicketForm id={view.id} onDone={() => go({ name: 'list' })} />
+  {/key}
 {:else}
-  <!-- Placeholder: Tasks 8-10 replace this with the form, QR viewer and settings. -->
+  <!-- Placeholder: Tasks 9-10 replace this with the QR viewer and settings. -->
   <main class="app-shell">
     <h1>{view.name}</h1>
     <button onclick={() => go({ name: 'list' })}>Back</button>

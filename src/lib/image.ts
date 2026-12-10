@@ -11,7 +11,12 @@ export async function loadImage(file: Blob): Promise<ImageBitmap> {
   try {
     return await createImageBitmap(file, { imageOrientation: 'from-image' });
   } catch {
-    throw new Error('Could not read that image');
+    // Older iOS Safari rejects the option value itself: retry once with the default.
+    try {
+      return await createImageBitmap(file);
+    } catch {
+      throw new Error('Could not read that image');
+    }
   }
 }
 
