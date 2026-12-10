@@ -1,6 +1,6 @@
 import { clear, createStore, del, get, set, values, type UseStore } from 'idb-keyval';
 import { isPast } from './dates';
-import type { Ticket } from './types';
+import type { Code, Ticket } from './types';
 
 const open = () => createStore('pocketrav', 'tickets');
 let store: UseStore = open();
@@ -21,9 +21,35 @@ async function run<T>(op: (s: UseStore) => Promise<T>): Promise<T> {
   }
 }
 
-export const listTickets = (): Promise<Ticket[]> => run((s) => values<Ticket>(s));
-export const getTicket = (id: string): Promise<Ticket | undefined> => run((s) => get<Ticket>(id, s));
-export const saveTicket = (t: Ticket): Promise<void> => run((s) => set(t.id, t, s));
+// WebKit has known failures re-storing a Blob read back from IndexedDB, so images are stored as bytes.
+type StoredCode = Omit<Code, 'image'> & { image: Blob | { buf: ArrayBuffer; type: string } };
+type StoredTicket = Omit<Ticket, 'codes'> & { codes: StoredCode[] };
+
+const toStored = async (t: Ticket): Promise<StoredTicket> => ({
+  ...t,
+  codes: await Promise.all(
+    t.codes.map(async (c) => ({ ...c, image: { buf: await c.image.arrayBuffer(), type: c.image.type } })),
+  ),
+});
+
+const fromStored = (t: StoredTicket): Ticket => ({
+  ...t,
+  codes: t.codes.map((c) => ({
+    ...c,
+    image: c.image instanceof Blob ? c.image : new Blob([c.image.buf], { type: c.image.type }),
+  })),
+});
+
+export const listTickets = async (): Promise<Ticket[]> =>
+  (await run((s) => values<StoredTicket>(s))).map(fromStored);
+export const getTicket = async (id: string): Promise<Ticket | undefined> => {
+  const t = await run((s) => get<StoredTicket>(id, s));
+  return t && fromStored(t);
+};
+export const saveTicket = async (t: Ticket): Promise<void> => {
+  const stored = await toStored(t);
+  return run((s) => set(t.id, stored, s));
+};
 export const deleteTicket = (id: string): Promise<void> => run((s) => del(id, s));
 export const deleteAll = (): Promise<void> => run((s) => clear(s));
 
