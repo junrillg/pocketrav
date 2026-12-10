@@ -20,12 +20,19 @@
   // Display px per source px, so the image fits the space between the hint and the buttons.
   const scale = $derived(fitScale({ w: bitmap.width, h: bitmap.height }, { w: areaW, h: areaH }));
 
+  // Draw at display size, not bitmap size: iOS Safari caps a canvas at ~16.7M px, and a 24MP photo would
+  // render blank. Cropping reads the bitmap itself, so this only affects what is shown.
+  const MAX_CANVAS_SIDE = 2800;
   $effect(() => {
     const ctx = canvas?.getContext('2d');
-    if (!canvas || !ctx) return;
-    canvas.width = bitmap.width;
-    canvas.height = bitmap.height;
-    ctx.drawImage(bitmap, 0, 0);
+    if (!canvas || !ctx || !(scale > 0)) return;
+    const k = Math.min(scale * (window.devicePixelRatio || 1), 1); // never upscale past the bitmap
+    const w = Math.max(1, Math.min(Math.round(bitmap.width * k), MAX_CANVAS_SIDE));
+    const h = Math.max(1, Math.min(Math.round(bitmap.height * k), MAX_CANVAS_SIDE));
+    canvas.width = w;
+    canvas.height = h;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(bitmap, 0, 0, w, h);
   });
 
   let drag: { handle: Handle; pointerId: number; x: number; y: number; box: Box } | null = null;

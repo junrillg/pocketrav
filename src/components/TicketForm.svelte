@@ -123,8 +123,12 @@
 
   async function remove() {
     if (id === undefined || !confirm(`Delete "${title.trim() || 'this ticket'}"? This cannot be undone.`)) return;
-    await deleteTicket(id);
-    onDone();
+    try {
+      await deleteTicket(id);
+      onDone();
+    } catch {
+      errors = ['Could not delete. Try again.'];
+    }
   }
 </script>
 
@@ -138,6 +142,7 @@
     <p class="muted">This ticket no longer exists.</p>
   {:else if loaded}
     <form
+      novalidate
       onsubmit={(e) => {
         e.preventDefault();
         save();

@@ -11,6 +11,8 @@ describe('validateTicket', () => {
   it('accepts a valid ticket', () => expect(validateTicket(valid())).toEqual([]));
   it('rejects empty title', () => expect(validateTicket(valid({ title: '' }))).toEqual(['Add a title']));
   it('rejects whitespace title', () => expect(validateTicket(valid({ title: '   ' }))).toEqual(['Add a title']));
+  it('rejects empty provider', () => expect(validateTicket(valid({ provider: '' }))).toEqual(['Add a provider']));
+  it('rejects whitespace provider', () => expect(validateTicket(valid({ provider: '  ' }))).toEqual(['Add a provider']));
   it('rejects missing start date', () => expect(validateTicket(valid({ startDate: '' }))).toEqual(['Pick a date']));
   it('rejects end before start', () =>
     expect(validateTicket(valid({ endDate: '2026-12-19' }))).toEqual(['End date is before the start date']));
@@ -23,8 +25,9 @@ describe('validateTicket', () => {
   it('accepts https link', () => expect(validateTicket(valid({ link: 'https://example.com/b/123' }))).toEqual([]));
   it('accepts empty link', () => expect(validateTicket(valid({ link: '' }))).toEqual([]));
   it('returns all messages in field order', () =>
-    expect(validateTicket(valid({ title: '', startDate: '', codes: [], link: 'nope' }))).toEqual([
-      'Add a title', 'Pick a date', 'Add at least one code', 'Booking link must start with http:// or https://',
+    expect(validateTicket(valid({ title: '', provider: '', startDate: '', codes: [], link: 'nope' }))).toEqual([
+      'Add a title', 'Add a provider', 'Pick a date', 'Add at least one code',
+      'Booking link must start with http:// or https://',
     ]));
 });
 

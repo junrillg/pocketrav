@@ -17,6 +17,7 @@ export function safeLink(url?: string): string | undefined {
 export function validateTicket(t: Ticket): string[] {
   const errors: string[] = [];
   if (!t.title.trim()) errors.push('Add a title');
+  if (!t.provider.trim()) errors.push('Add a provider');
   if (!t.startDate) errors.push('Pick a date');
   if (t.startDate && t.endDate && t.endDate < t.startDate) errors.push('End date is before the start date');
   if (t.codes.length === 0) errors.push('Add at least one code');
