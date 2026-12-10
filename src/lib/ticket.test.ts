@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { validateTicket, safeLink, newId, PROVIDERS } from './ticket';
+import { validateTicket, safeLink, newId } from './ticket';
 import type { Ticket } from './types';
 
 const valid = (over: Partial<Ticket> = {}): Ticket => ({
@@ -12,6 +12,16 @@ describe('validateTicket', () => {
   it('rejects empty title', () => expect(validateTicket(valid({ title: '' }))).toEqual(['Add a title']));
   it('rejects whitespace title', () => expect(validateTicket(valid({ title: '   ' }))).toEqual(['Add a title']));
   it('rejects empty provider', () => expect(validateTicket(valid({ provider: '' }))).toEqual(['Add a provider']));
+  it('accepts a custom provider with icon and colour', () =>
+    expect(validateTicket(valid({ provider: 'Night market tour', providerIcon: 'food', providerColor: 'amber' }))).toEqual([]));
+  it('rejects a custom provider with no name', () =>
+    expect(validateTicket(valid({ provider: ' ', providerIcon: 'food' }))).toEqual(['Add a provider']));
+  it('rejects a custom provider named like a preset', () =>
+    expect(validateTicket(valid({ provider: 'kkDAY', providerIcon: 'food', providerColor: 'red' }))).toEqual([
+      'Pick "KKday" from the list, or use another name',
+    ]));
+  it('accepts an old free-text provider with no icon or colour', () =>
+    expect(validateTicket(valid({ provider: 'Local operator' }))).toEqual([]));
   it('rejects whitespace provider', () => expect(validateTicket(valid({ provider: '  ' }))).toEqual(['Add a provider']));
   it('rejects missing start date', () => expect(validateTicket(valid({ startDate: '' }))).toEqual(['Pick a date']));
   it('rejects end before start', () =>
@@ -41,7 +51,6 @@ describe('safeLink', () => {
   });
 });
 
-describe('newId / PROVIDERS', () => {
+describe('newId', () => {
   it('newId is unique', () => expect(newId()).not.toBe(newId()));
-  it('lists providers', () => expect(PROVIDERS).toEqual(['Klook', 'KKday', 'Asoview', 'KidZania', 'Bus']));
 });

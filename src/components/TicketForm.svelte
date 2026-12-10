@@ -1,8 +1,15 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
+  import Check from '@lucide/svelte/icons/check';
   import Cropper from './Cropper.svelte';
+  import ProviderTile from './ProviderTile.svelte';
+  import { ICONS } from '../lib/icons';
+  import {
+    BOOKING_PRESETS, DEFAULT_SWATCH, ICON_KEYS, ICON_LABELS, SWATCHES, TRANSPORT_PRESETS,
+    findPreset, glyphOn, resolveProvider,
+  } from '../lib/providers';
   import { deleteTicket, getTicket, saveTicket } from '../lib/storage';
-  import { newId, PROVIDERS, validateTicket } from '../lib/ticket';
+  import { newId, validateTicket } from '../lib/ticket';
   import { loadImage } from '../lib/image';
   import type { Ticket } from '../lib/types';
 
@@ -19,7 +26,14 @@
   let createdAt = Date.now();
 
   let title = $state('');
-  let provider = $state('');
+  // Provider: a preset name, 'custom', or '' (not picked yet).
+  const CUSTOM = 'custom';
+  let choice = $state('');
+  let customName = $state('');
+  // undefined = not picked: an old free-text ticket keeps its neutral tile until the user picks.
+  let customIcon = $state<string | undefined>('ticket');
+  let customColor = $state<string | undefined>(DEFAULT_SWATCH);
+  const customTile = $derived(resolveProvider({ provider: '', providerIcon: customIcon, providerColor: customColor }));
   let startDate = $state('');
   let endDate = $state('');
   let time = $state('');
@@ -51,7 +65,15 @@
     if (t) {
       createdAt = t.createdAt;
       title = t.title;
-      provider = t.provider;
+      const preset = findPreset(t.provider);
+      if (preset) {
+        choice = preset.name;
+      } else {
+        choice = CUSTOM;
+        customName = t.provider;
+        customIcon = t.providerIcon;
+        customColor = t.providerColor;
+      }
       startDate = t.startDate;
       endDate = t.endDate ?? '';
       time = t.time ?? '';
@@ -108,7 +130,9 @@
     const ticket: Ticket = {
       id: id ?? newId(),
       title: title.trim(),
-      provider: provider.trim(),
+      provider: choice === CUSTOM ? customName.trim() : choice,
+      providerIcon: choice === CUSTOM ? customIcon : undefined,
+      providerColor: choice === CUSTOM ? customColor : undefined,
       startDate,
       endDate: opt(endDate),
       time: opt(time),
@@ -140,6 +164,15 @@
   }
 </script>
 
+{#snippet option(value: string, label: string)}
+  <label class="option">
+    <input class="visually-hidden" type="radio" name="provider" {value} bind:group={choice} />
+    <ProviderTile info={value === CUSTOM ? customTile : resolveProvider({ provider: value })} />
+    <span class="option-name">{label}</span>
+    <span class="tick" aria-hidden="true"><Check /></span>
+  </label>
+{/snippet}
+
 <div class="app-shell" inert={pending !== null}>
   <header>
     <h1>{editing ? 'Edit ticket' : 'Add ticket'}</h1>
@@ -163,13 +196,58 @@
         <input type="text" bind:value={title} autocomplete="off" />
       </label>
 
-      <label class="field">
-        <span>Provider</span>
-        <input type="text" list="providers" bind:value={provider} autocomplete="off" />
-        <datalist id="providers">
-          {#each PROVIDERS as p (p)}<option value={p}></option>{/each}
-        </datalist>
-      </label>
+      <fieldset class="picker">
+        <legend>Provider</legend>
+
+        <p class="group-label" id="group-booking">Booking platforms</p>
+        <div class="options" role="group" aria-labelledby="group-booking">
+          {#each BOOKING_PRESETS as p (p.name)}{@render option(p.name, p.name)}{/each}
+        </div>
+
+        <p class="group-label" id="group-transport">Transport</p>
+        <div class="options" role="group" aria-labelledby="group-transport">
+          {#each TRANSPORT_PRESETS as p (p.name)}{@render option(p.name, p.name)}{/each}
+        </div>
+
+        <p class="group-label" id="group-custom">Custom</p>
+        <div class="options" role="group" aria-labelledby="group-custom">
+          {@render option(CUSTOM, 'Other')}
+        </div>
+
+        {#if choice === CUSTOM}
+          <div class="custom">
+            <label class="field">
+              <span>Provider name</span>
+              <input type="text" bind:value={customName} autocomplete="off" />
+            </label>
+
+            <fieldset class="sub">
+              <legend>Icon</legend>
+              <div class="icons" style:--tile-bg-selected={customTile.bg} style:--tile-fg-selected={customTile.fg}>
+                {#each ICON_KEYS as k (k)}
+                  {@const Icon = ICONS[k]}
+                  <label class="icon-option" title={ICON_LABELS[k]}>
+                    <input class="visually-hidden" type="radio" name="provider-icon" value={k} bind:group={customIcon} aria-label={ICON_LABELS[k]} />
+                    <Icon aria-hidden="true" />
+                  </label>
+                {/each}
+              </div>
+            </fieldset>
+
+            <fieldset class="sub">
+              <legend>Colour</legend>
+              <div class="swatches">
+                {#each SWATCHES as sw (sw.key)}
+                  <label class="swatch" style:--swatch={sw.bg} style:--swatch-fg={glyphOn(sw.bg)}>
+                    <input class="visually-hidden" type="radio" name="provider-color" value={sw.key} bind:group={customColor} aria-label={sw.label} />
+                    <Check aria-hidden="true" />
+                  </label>
+                {/each}
+              </div>
+            </fieldset>
+          </div>
+        {/if}
+      </fieldset>
 
       <div class="pair">
         <label class="field">
@@ -264,6 +342,7 @@
   }
   .field {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-1);
     min-width: 0;
   }
@@ -274,7 +353,7 @@
   }
   .pair {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-3);
   }
   input[type='text'],
@@ -293,6 +372,162 @@
   }
   textarea {
     resize: vertical;
+  }
+  input[type='date'] {
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* ---- Provider picker ----------------------------------------------- */
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  .picker > legend,
+  .sub > legend {
+    padding: 0;
+    margin-bottom: var(--space-1);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    color: var(--color-ink-muted);
+  }
+  .group-label {
+    margin: var(--space-3) 0 var(--space-2);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-bold);
+    color: var(--color-ink-muted);
+  }
+  .options {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+    gap: var(--space-2);
+  }
+  /* Selected = accent border, tinted ground AND a check badge: never colour alone. */
+  .option {
+    position: relative;
+    min-height: var(--tap-min);
+    display: grid;
+    justify-items: center;
+    gap: var(--space-1);
+    padding: var(--space-3) var(--space-1) var(--space-2);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition:
+      background-color var(--duration) var(--ease-out),
+      border-color var(--duration) var(--ease-out),
+      transform var(--duration) var(--ease-out);
+  }
+  .option:active {
+    transform: scale(0.97);
+  }
+  .option-name {
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-tight);
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .tick {
+    position: absolute;
+    top: var(--space-1);
+    right: var(--space-1);
+    display: none;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: var(--radius-pill);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  .tick :global(svg) {
+    width: 14px;
+    height: 14px;
+    stroke-width: 3;
+  }
+  .option:has(input:checked) {
+    border-color: var(--color-accent);
+    background: var(--color-accent-soft);
+    box-shadow: inset 0 0 0 1px var(--color-accent);
+  }
+  .option:has(input:checked) .tick {
+    display: grid;
+  }
+  .option:has(input:focus-visible),
+  .icon-option:has(input:focus-visible),
+  .swatch:has(input:focus-visible) {
+    box-shadow: var(--focus-ring);
+  }
+
+  .custom {
+    display: grid;
+    gap: var(--space-4);
+    margin-top: var(--space-4);
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-raised);
+  }
+  .icons {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--tap-min), 1fr));
+    gap: var(--space-1);
+  }
+  /* Selected icon fills with the chosen colour: a shape change, not just a tint. */
+  .icon-option {
+    min-height: var(--tap-min);
+    display: grid;
+    place-items: center;
+    border-radius: var(--tile-radius);
+    color: var(--color-ink-muted);
+    cursor: pointer;
+    transition:
+      background-color var(--duration) var(--ease-out),
+      color var(--duration) var(--ease-out);
+  }
+  .icon-option :global(svg) {
+    width: 22px;
+    height: 22px;
+  }
+  .icon-option:active {
+    background: var(--color-pressed);
+  }
+  .icon-option:has(input:checked) {
+    background: var(--tile-bg-selected, var(--color-accent));
+    color: var(--tile-fg-selected, var(--color-on-accent));
+  }
+  .swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .swatch {
+    width: var(--tap-min);
+    height: var(--tap-min);
+    display: grid;
+    place-items: center;
+    border-radius: var(--radius-pill);
+    background: var(--swatch);
+    color: var(--swatch-fg);
+    box-shadow: var(--tile-edge);
+    cursor: pointer;
+  }
+  .swatch :global(svg) {
+    width: 20px;
+    height: 20px;
+    stroke-width: 3;
+    opacity: 0;
+    transition: opacity var(--duration) var(--ease-out);
+  }
+  .swatch:has(input:checked) {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  .swatch:has(input:checked) :global(svg) {
+    opacity: 1;
   }
   .codes {
     display: grid;

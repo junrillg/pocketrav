@@ -2,8 +2,20 @@
   import { onMount } from 'svelte';
   import { deleteAll, deletePast } from '../lib/storage';
   import { todayISO } from '../lib/dates';
+  import type { ThemeChoice } from '../theme';
 
   let { onClose, onChanged }: { onClose: () => void; onChanged: () => void } = $props();
+
+  const THEMES: { value: ThemeChoice; label: string }[] = [
+    { value: 'system', label: 'System' },
+    { value: 'light', label: 'Light' },
+    { value: 'dark', label: 'Dark' },
+  ];
+  let theme = $state<ThemeChoice>(window.pocketravTheme?.get() ?? 'system');
+  const setTheme = (choice: ThemeChoice) => {
+    theme = choice;
+    window.pocketravTheme?.set(choice);
+  };
 
   let used = $state<string>();
   let persisted = $state<boolean>();
@@ -58,6 +70,26 @@
 
   {#if notice}<p class="notice" role="status">{notice}</p>{/if}
   {#if error}<p class="error" role="alert">{error}</p>{/if}
+
+  <section>
+    <h2 id="appearance">Appearance</h2>
+    <div class="segmented" role="radiogroup" aria-labelledby="appearance">
+      {#each THEMES as t (t.value)}
+        <label class="segment">
+          <input
+            class="visually-hidden"
+            type="radio"
+            name="theme"
+            value={t.value}
+            checked={theme === t.value}
+            onchange={() => setTheme(t.value)}
+          />
+          <span>{t.label}</span>
+        </label>
+      {/each}
+    </div>
+    <p class="muted">System follows your iPhone's Light or Dark setting. Codes always show on white.</p>
+  </section>
 
   <section>
     <h2>Tickets</h2>
@@ -156,6 +188,39 @@
   }
   button:focus-visible {
     outline: none;
+    box-shadow: var(--focus-ring);
+  }
+  /* Appearance: a segmented control built from real radios. The selected segment is
+     raised (surface + shadow + bold), so it never relies on colour alone. */
+  .segmented {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-1);
+    padding: var(--space-1);
+    background: var(--color-pressed);
+    border-radius: var(--radius-md);
+  }
+  .segment {
+    position: relative;
+    min-height: var(--tap-min);
+    display: grid;
+    place-items: center;
+    border-radius: var(--radius-sm);
+    font-weight: var(--weight-medium);
+    color: var(--color-ink-muted);
+    cursor: pointer;
+    transition:
+      background-color var(--duration) var(--ease-out),
+      box-shadow var(--duration) var(--ease-out),
+      color var(--duration) var(--ease-out);
+  }
+  .segment:has(input:checked) {
+    background: var(--color-thumb);
+    color: var(--color-ink);
+    font-weight: var(--weight-bold);
+    box-shadow: var(--shadow-raised);
+  }
+  .segment:has(input:focus-visible) {
     box-shadow: var(--focus-ring);
   }
 </style>

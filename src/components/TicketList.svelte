@@ -1,5 +1,7 @@
 <script lang="ts">
   import type { Ticket } from '../lib/types';
+  import ProviderTile from './ProviderTile.svelte';
+  import { resolveProvider } from '../lib/providers';
   import { formatDay, formatRange, groupTickets, isValidToday, todayISO } from '../lib/dates';
 
   let { tickets, loadError, onRetry, onOpen, onAdd, onEdit, onSettings }: {
@@ -20,15 +22,19 @@
 </script>
 
 {#snippet row(t: Ticket, today: string)}
+  {@const provider = resolveProvider(t)}
   <li class="row" class:today={isValidToday(t, today)}>
     <button class="open" onclick={() => onOpen(t.id)}>
-      <span class="title">{t.title}</span>
-      <span class="meta">
-        <span class="tag">{t.provider}</span>
-        {#if t.time}<span>{t.time}</span>{/if}
-        {#if t.endDate}<span>{formatRange(t.startDate, t.endDate)}</span>{/if}
+      <ProviderTile info={provider} />
+      <span class="text">
+        <span class="title">{t.title}</span>
+        <span class="meta">
+          <span class="provider">{provider.label}</span>
+          {#if t.time}<span>{t.time}</span>{/if}
+          {#if t.endDate}<span>{formatRange(t.startDate, t.endDate)}</span>{/if}
+        </span>
+        {#if isValidToday(t, today)}<span class="badge">Valid today</span>{/if}
       </span>
-      {#if isValidToday(t, today)}<span class="badge">Valid today</span>{/if}
     </button>
     <button class="edit" aria-label={`Edit ${t.title}`} onclick={() => onEdit(t.id)}>Edit</button>
   </li>
@@ -127,10 +133,17 @@
   .open {
     flex: 1;
     min-width: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+  }
+  .text {
+    flex: 1;
+    min-width: 0;
     display: grid;
     gap: var(--space-1);
     justify-items: start;
-    padding: var(--space-3) var(--space-4);
   }
   .title {
     font-size: var(--text-lg);
@@ -145,10 +158,8 @@
     font-size: var(--text-sm);
     color: var(--color-ink-muted);
   }
-  .tag {
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-sm);
-    padding: 0 var(--space-2);
+  .provider {
+    font-weight: var(--weight-medium);
   }
   .badge {
     background: var(--color-today);
