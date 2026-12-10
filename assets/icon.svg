@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t">
+  <title id="t">Pocketrav</title>
+  <rect width="512" height="512" fill="#1747d1"/>
+  <path d="M168 114a18 18 0 0 1 18-18h140a18 18 0 0 1 18 18v216H168z" fill="#ffffff"/>
+  <path fill-rule="evenodd" fill="#0d1726" d="M186 114h48v48h-48z M195 123v30h30v-30z M201 129h18v18h-18z M278 114h48v48h-48z M287 123v30h30v-30z M293 129h18v18h-18z M186 206h48v48h-48z M195 215v30h30v-30z M201 221h18v18h-18z M278 206h18v18h-18z M302 230h24v24h-24z M278 236h14v14h-14z"/>
+  <path d="M136 262h240v84q0 32-28 44l-92 32-92-32q-28-12-28-44z" fill="#0d1726"/>
+  <path d="M158 284h196v60q0 18-17 26l-81 28-81-28q-17-8-17-26z" fill="none" stroke="#6f93ff" stroke-width="6" stroke-dasharray="14 10" stroke-linecap="round"/>
+</svg>

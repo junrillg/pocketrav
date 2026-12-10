@@ -38,7 +38,7 @@ Success: the right QR is on screen within a couple of seconds at the gate, with 
 
 ## Brand Commitments
 
-Name: Pocketrav. No logo yet (comes later via repo-presentation).
+Name: Pocketrav. Logo: a ticket with a QR code tucked into a pocket, in the app accent and ink (`public/favicon.svg`; full-bleed icon master `assets/icon.svg`).
 
 ## Evidence on Hand
 

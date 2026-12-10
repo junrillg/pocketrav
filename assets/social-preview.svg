@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" role="img" aria-labelledby="t">
+  <title id="t">Pocketrav: trip-ticket QR codes, offline on your iPhone</title>
+  <rect width="1280" height="640" fill="#f2f4f7"/>
+  <image href="../public/favicon.svg" x="160" y="200" width="240" height="240"/>
+  <text x="456" y="300" font-family="-apple-system, BlinkMacSystemFont, system-ui, Helvetica Neue, sans-serif" font-size="96" font-weight="700" fill="#0d1726">Pocketrav</text>
+  <text x="460" y="372" font-family="-apple-system, BlinkMacSystemFont, system-ui, Helvetica Neue, sans-serif" font-size="36" fill="#4a5568">Trip-ticket QR codes, offline on your iPhone.</text>
+  <text x="460" y="420" font-family="-apple-system, BlinkMacSystemFont, system-ui, Helvetica Neue, sans-serif" font-size="36" fill="#4a5568">Nothing leaves the phone.</text>
+</svg>
