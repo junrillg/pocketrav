@@ -10,7 +10,13 @@ export default defineConfig({
       registerType: 'autoUpdate',
       // External /registerSW.js, so the CSP needs no inline-script allowance.
       injectRegister: 'script',
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'] },
+      // injectRegister 'script' skips the autoUpdate skipWaiting/clientsClaim defaults; without them an
+      // iOS home-screen PWA (suspended, rarely closed) would keep serving the old build.
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
+        skipWaiting: true,
+        clientsClaim: true,
+      },
       manifest: {
         name: 'Pocketrav',
         short_name: 'Pocketrav',
