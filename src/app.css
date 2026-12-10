@@ -40,6 +40,9 @@
 
   /* QR viewer: ALWAYS pure white, in light AND dark mode. Never override. */
   --color-qr-bg: #ffffff;
+  --color-qr-ink: #0d1726;        /* text, buttons and focus ring on the QR viewer, 17:1 on white */
+  --color-qr-ink-muted: #4a5568;  /* label and counter on the QR viewer, 7.5:1 on white */
+  --color-qr-pressed: #e4e8ee;    /* :active on the QR viewer */
 
   /* ---- Type ------------------------------------------------------------ */
   --font-sans: -apple-system, BlinkMacSystemFont, system-ui, "Helvetica Neue", sans-serif;
