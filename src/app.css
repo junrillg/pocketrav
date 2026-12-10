@@ -13,30 +13,46 @@
  */
 
 :root {
+  /* Theme: "System" follows the device. Settings can pin Light or Dark;
+     public/theme.js sets data-theme before first paint. Every themed colour
+     below is light-dark(light, dark), so one block serves both themes and
+     color-scheme alone decides which half is used. */
   color-scheme: light dark;
 
-  /* ---- Colour: surfaces and ink --------------------------------------- */
-  --color-bg: #f2f4f7;            /* page ground (cool off-white) */
-  --color-surface: #ffffff;       /* rows, cards, inputs, sheets */
-  --color-ink: #0d1726;           /* primary text, 16:1 on bg */
-  --color-ink-muted: #4a5568;     /* secondary text (dates, provider), 6.8:1 on bg */
-  --color-border: #d5dbe3;        /* hairline dividers (decorative only) */
-  --color-border-strong: #8a94a3; /* input and control outlines, 3:1 on surface */
-  --color-pressed: #dfe4ec;       /* :active feedback on tappable rows/buttons (tap highlight is off) */
+  /* ---- Colour: surfaces and ink ----------------------- light | dark ---- */
+  --color-bg: light-dark(#f2f4f7, #0b0f15);            /* page ground */
+  --color-surface: light-dark(#ffffff, #161c25);       /* rows, inputs, sheets */
+  --color-ink: light-dark(#0d1726, #eef2f7);           /* primary text, 16:1 | 15:1 on bg */
+  --color-ink-muted: light-dark(#4a5568, #a3adbb);     /* secondary text, 6.8:1 | 8.2:1 on bg */
+  --color-border: light-dark(#d5dbe3, #2a3340);        /* hairline dividers (decorative only) */
+  --color-border-strong: light-dark(#8a94a3, #5c6878); /* input and control outlines, 3:1 on surface */
+  --color-pressed: light-dark(#dfe4ec, #232c39);       /* :active feedback (tap highlight is off); neutral tile ground */
 
-  /* ---- Colour: action accent ------------------------------------------ */
-  --color-accent: #1747d1;        /* buttons, links, focus ring */
-  --color-on-accent: #ffffff;     /* text on --color-accent, 7.3:1 */
+  /* ---- Colour: action accent (purple) --------------------------------- */
+  --color-accent: light-dark(#6a35d0, #b9a2ff);        /* buttons, links, focus ring, selection.
+                                                          6.9:1 on surface, 6.3:1 on bg | 7.9:1 on surface, 8.9:1 on bg */
+  --color-on-accent: light-dark(#ffffff, #0b0f15);     /* text on --color-accent, 6.9:1 | 8.9:1 */
+  --color-thumb: light-dark(#ffffff, #3a4554);        /* selected segment (raised above --color-pressed track) */
+  --color-accent-soft: light-dark(#efe9fd, #2a2245);   /* selected tile / segment ground; accent on it 5.9:1 | 6.9:1 */
 
-  /* ---- Colour: "valid today" (distinct from the action accent) -------- */
-  --color-today: #0b7a3e;         /* badge fill / today text, 5.4:1 with white */
-  --color-on-today: #ffffff;      /* text on --color-today */
-  --color-today-soft: #e3f5ea;    /* tinted row background for today's tickets */
+  /* ---- Colour: "valid today" (green, never on buttons) ---------------- */
+  --color-today: light-dark(#0b7a3e, #3ddc84);         /* badge fill / today text, 5.4:1 with its on-colour */
+  --color-on-today: light-dark(#ffffff, #0b0f15);
+  --color-today-soft: light-dark(#e3f5ea, #0f2e1d);    /* tinted row background for today's tickets */
 
   /* ---- Colour: danger (delete, clear past) ---------------------------- */
-  --color-danger: #c0261b;        /* destructive buttons / text, 5.9:1 with white */
-  --color-on-danger: #ffffff;
-  --color-danger-soft: #fdeceb;   /* confirm panel background */
+  --color-danger: light-dark(#c0261b, #ff6b5e);        /* destructive buttons / text, 5.9:1 with its on-colour */
+  --color-on-danger: light-dark(#ffffff, #0b0f15);
+  --color-danger-soft: light-dark(#fdeceb, #3a1512);   /* confirm panel background */
+
+  /* ---- Provider tiles --------------------------------------------------
+     Tile grounds come from src/lib/providers.ts (data, one colour per preset
+     or swatch, each >= 4.5:1 with its letter/icon colour). They are solid in
+     both themes, so they read on light and dark surfaces alike. */
+  --tile-sm: 28px;     /* QR viewer header */
+  --tile-md: 40px;     /* list rows, form picker */
+  --tile-radius: 10px; /* rounded square, a step under --radius-md */
+  --tile-edge: inset 0 0 0 1px rgb(255 255 255 / 0.08); /* keeps dark tiles off dark surfaces */
 
   /* QR viewer: ALWAYS pure white, in light AND dark mode. Never override. */
   --color-qr-bg: #ffffff;
@@ -78,7 +94,9 @@
   --tap-primary: 56px; /* primary one-handed actions (Save, Add ticket) */
 
   /* ---- Elevation & motion ---------------------------------------------- */
-  --shadow-raised: 0 1px 2px rgb(13 23 38 / 0.06), 0 4px 12px rgb(13 23 38 / 0.06);
+  --shadow-raised:
+    0 1px 2px light-dark(rgb(13 23 38 / 0.06), rgb(0 0 0 / 0.4)),
+    0 4px 12px light-dark(rgb(13 23 38 / 0.06), rgb(0 0 0 / 0.3));
   --focus-ring: 0 0 0 3px var(--color-accent);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --duration: 180ms;
@@ -90,26 +108,12 @@
   --safe-left: env(safe-area-inset-left, 0px);
 }
 
-/* Dark mode: colour tokens only. The QR viewer ignores this (--color-qr-bg). */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-bg: #0b0f15;
-    --color-surface: #161c25;
-    --color-ink: #eef2f7;
-    --color-ink-muted: #a3adbb;
-    --color-border: #2a3340;
-    --color-border-strong: #5c6878;
-    --color-pressed: #232c39;
-    --color-accent: #6f93ff;
-    --color-on-accent: #0b0f15;
-    --color-today: #3ddc84;
-    --color-on-today: #0b0f15;
-    --color-today-soft: #0f2e1d;
-    --color-danger: #ff6b5e;
-    --color-on-danger: #0b0f15;
-    --color-danger-soft: #3a1512;
-    --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 12px rgb(0 0 0 / 0.3);
-  }
+/* Pinned themes (Settings > Appearance). No class or data-theme = follow the device. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 /* ---- Base ---------------------------------------------------------------- */
@@ -135,6 +139,8 @@ body {
   line-height: var(--leading-normal);
   font-variant-numeric: tabular-nums; /* dates and times line up */
   overscroll-behavior-y: none;
+  accent-color: var(--color-accent); /* native date/time pickers, checkboxes */
+  caret-color: var(--color-accent);
 }
 
 h1, h2, h3, p {
@@ -158,6 +164,26 @@ textarea {
 button {
   min-height: var(--tap-min);
   cursor: pointer;
+  /* Press feedback eases out rather than snapping (instant under reduced motion). */
+  transition:
+    background-color var(--duration) var(--ease-out),
+    border-color var(--duration) var(--ease-out),
+    box-shadow var(--duration) var(--ease-out),
+    filter var(--duration) var(--ease-out),
+    transform var(--duration) var(--ease-out);
+}
+
+/* Hidden from sight, still in the accessibility tree (radio inputs behind tiles). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 :focus-visible {
