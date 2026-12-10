@@ -1,0 +1,212 @@
+<script lang="ts">
+  import { onDestroy, onMount } from 'svelte';
+  import { getTicket } from '../lib/storage';
+  import { safeLink } from '../lib/ticket';
+  import { keepAwake } from '../lib/wakelock';
+  import type { Ticket } from '../lib/types';
+
+  let { id, onClose }: { id: string; onClose: () => void } = $props();
+
+  type Slide = { id: string; label?: string; url: string };
+
+  let status = $state<'loading' | 'ready' | 'missing' | 'error'>('loading');
+  let ticket = $state<Ticket>();
+  let slides = $state<Slide[]>([]);
+  let index = $state(0);
+  let destroyed = false;
+  let release: (() => void) | undefined;
+
+  const link = $derived(safeLink(ticket?.link));
+
+  async function load() {
+    status = 'loading';
+    try {
+      const t = await getTicket(id);
+      if (destroyed) return;
+      if (!t || t.codes.length === 0) {
+        status = 'missing';
+        return;
+      }
+      ticket = t;
+      slides = t.codes.map((c) => ({ id: c.id, label: c.label, url: URL.createObjectURL(c.image) }));
+      status = 'ready';
+    } catch {
+      if (!destroyed) status = 'error';
+    }
+  }
+
+  onMount(() => {
+    // Not awaited: the QR must show immediately, the wake lock can arrive later.
+    void keepAwake().then((lock) => {
+      if (destroyed) lock();
+      else release = lock;
+    });
+    load();
+  });
+
+  onDestroy(() => {
+    destroyed = true;
+    release?.();
+    for (const s of slides) URL.revokeObjectURL(s.url);
+  });
+
+  function onScroll(e: Event) {
+    const strip = e.currentTarget as HTMLElement;
+    if (strip.clientWidth === 0) return;
+    index = Math.min(Math.max(Math.round(strip.scrollLeft / strip.clientWidth), 0), slides.length - 1);
+  }
+</script>
+
+<div class="viewer">
+  <header>
+    <h1>{ticket?.title ?? ''}</h1>
+    <button class="close" onclick={onClose}>Close</button>
+  </header>
+
+  {#if status === 'ready'}
+    <div class="strip" onscroll={onScroll}>
+      {#each slides as s, i (s.id)}
+        <figure class="slide">
+          <img src={s.url} alt={s.label || `QR code ${i + 1}`} />
+          {#if s.label}<figcaption>{s.label}</figcaption>{/if}
+        </figure>
+      {/each}
+    </div>
+
+    <footer>
+      {#if slides.length > 1}<span class="count">{index + 1} / {slides.length}</span>{/if}
+      {#if link}
+        <a class="booking" href={link} target="_blank" rel="noopener noreferrer">Open booking</a>
+      {/if}
+    </footer>
+  {:else}
+    <p class="message" role={status === 'loading' ? undefined : 'alert'}>
+      {#if status === 'missing'}This ticket is no longer on this phone.
+      {:else if status === 'error'}Could not open this ticket.{/if}
+    </p>
+    {#if status === 'error'}
+      <button class="retry" onclick={load}>Try again</button>
+    {/if}
+  {/if}
+</div>
+
+<style>
+  .viewer {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--color-qr-bg);
+    color: var(--color-qr-ink);
+    color-scheme: light;
+    padding:
+      var(--safe-top)
+      var(--safe-right)
+      var(--safe-bottom)
+      var(--safe-left);
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-1) var(--space-4);
+  }
+  h1 {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    color: var(--color-qr-ink-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  button,
+  .booking {
+    min-height: var(--tap-min);
+    min-width: var(--tap-min);
+    padding: 0 var(--space-4);
+    border: 0;
+    border-radius: var(--radius-md);
+    background: none;
+    color: var(--color-qr-ink);
+    font-weight: var(--weight-bold);
+  }
+  button:active,
+  .booking:active {
+    background: var(--color-qr-pressed);
+  }
+  .viewer :focus-visible {
+    box-shadow: 0 0 0 3px var(--color-qr-ink);
+  }
+  .strip {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .strip::-webkit-scrollbar {
+    display: none;
+  }
+  .slide {
+    flex: 0 0 100%;
+    min-width: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+  }
+  img {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    object-fit: contain;
+    object-position: center;
+  }
+  figcaption {
+    padding: var(--space-2) var(--space-4) 0;
+    font-size: var(--text-md);
+    font-weight: var(--weight-medium);
+    text-align: center;
+    color: var(--color-qr-ink-muted);
+    overflow-wrap: anywhere;
+  }
+  footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+    padding: var(--space-1) var(--space-4);
+  }
+  footer:empty {
+    display: none;
+  }
+  .count {
+    font-size: var(--text-xs);
+    color: var(--color-qr-ink-muted);
+  }
+  .booking {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+    border: 1px solid var(--color-qr-ink-muted);
+  }
+  .message {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding: var(--space-5);
+    font-size: var(--text-lg);
+    text-align: center;
+  }
+  .retry {
+    align-self: center;
+    margin-bottom: var(--space-6);
+    border: 1px solid var(--color-qr-ink-muted);
+  }
+</style>
