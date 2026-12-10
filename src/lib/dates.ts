@@ -31,3 +31,25 @@ export function groupTickets(tickets: Ticket[], today: string) {
   past.sort((a, b) => lastDay(b).localeCompare(lastDay(a)));
   return { upcoming, past };
 }
+
+const shortDay = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
+const longDay = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+
+// Built from local parts: new Date('YYYY-MM-DD') parses as UTC and can show the wrong day.
+const localDate = (iso: string): Date => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d);
+};
+
+/** "Today", "Tomorrow", or e.g. "Fri, Dec 18". */
+export function formatDay(date: string, today: string): string {
+  if (date === today) return 'Today';
+  const next = localDate(today);
+  next.setDate(next.getDate() + 1);
+  if (date === todayISO(next)) return 'Tomorrow';
+  return longDay.format(localDate(date));
+}
+
+/** "Dec 8 – Dec 12". */
+export const formatRange = (start: string, end: string): string =>
+  `${shortDay.format(localDate(start))} – ${shortDay.format(localDate(end))}`;

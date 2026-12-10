@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupTickets, isPast, isValidToday, lastDay, todayISO } from './dates';
+import { formatDay, formatRange, groupTickets, isPast, isValidToday, lastDay, todayISO } from './dates';
 import type { Ticket } from './types';
 
 const t = (id: string, startDate: string, o: Partial<Ticket> = {}): Ticket => ({
@@ -54,5 +54,28 @@ describe('groupTickets', () => {
   });
   it('sorts past by lastDay, newest first', () => {
     expect(g.past.map((x) => x.id)).toEqual(['old2', 'old1']);
+  });
+});
+
+describe('formatDay', () => {
+  it('labels today and tomorrow', () => {
+    expect(formatDay('2026-12-10', '2026-12-10')).toBe('Today');
+    expect(formatDay('2026-12-11', '2026-12-10')).toBe('Tomorrow');
+    expect(formatDay('2026-01-01', '2025-12-31')).toBe('Tomorrow');
+  });
+  it('formats other days from local parts', () => {
+    const s = formatDay('2026-12-15', '2026-12-10');
+    expect(s).toMatch(/Dec/);
+    expect(s).toMatch(/15/);
+  });
+  it('does not shift the day (no UTC parsing)', () => {
+    expect(formatDay('2026-12-01', '2026-12-10')).toMatch(/\b1\b/);
+  });
+});
+
+describe('formatRange', () => {
+  it('joins short dates with an en dash', () => {
+    const s = formatRange('2026-12-08', '2026-12-12');
+    expect(s).toMatch(/Dec.*8.*–.*Dec.*12/);
   });
 });
