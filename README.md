@@ -96,3 +96,7 @@ Cloudflare Pages, connected to this repository:
 | Environment variable | `NODE_VERSION=24` |
 
 `public/_headers` is copied into `dist/` and applies the security headers.
+
+## License
+
+[MIT](LICENSE)
