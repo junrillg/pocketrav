@@ -15,9 +15,15 @@
 
   let view = $state<View>({ name: 'list' });
   let tickets = $state<Ticket[]>([]);
+  let loadError = $state(false);
 
   async function refresh() {
-    tickets = await listTickets();
+    try {
+      tickets = await listTickets();
+      loadError = false;
+    } catch {
+      loadError = true; // keep the last good list
+    }
   }
 
   function go(next: View) {
@@ -39,6 +45,8 @@
 {#if view.name === 'list'}
   <TicketList
     {tickets}
+    {loadError}
+    onRetry={refresh}
     onOpen={(id) => go({ name: 'viewer', id })}
     onAdd={() => go({ name: 'form' })}
     onEdit={(id) => go({ name: 'form', id })}

@@ -2,8 +2,10 @@
   import type { Ticket } from '../lib/types';
   import { formatDay, formatRange, groupTickets, isValidToday, todayISO } from '../lib/dates';
 
-  let { tickets, onOpen, onAdd, onEdit, onSettings }: {
+  let { tickets, loadError, onRetry, onOpen, onAdd, onEdit, onSettings }: {
     tickets: Ticket[];
+    loadError: boolean;
+    onRetry: () => void;
     onOpen: (id: string) => void;
     onAdd: () => void;
     onEdit: (id: string) => void;
@@ -38,13 +40,20 @@
     <button class="plain" onclick={onSettings}>Settings</button>
   </header>
 
-  {#if tickets.length === 0}
+  {#if loadError}
+    <div class="load-error" role="alert">
+      <p>Could not load your tickets.</p>
+      <button class="retry" onclick={onRetry}>Try again</button>
+    </div>
+  {/if}
+
+  {#if tickets.length === 0 && !loadError}
     <section class="empty">
       <h2>No tickets yet</h2>
       <p>Add a booking and its QR code. It stays on this phone and works offline.</p>
       <button class="primary" onclick={onAdd}>Add ticket</button>
     </section>
-  {:else}
+  {:else if tickets.length > 0}
     {#each view.upcoming as group (group.date)}
       <section>
         <h2>{formatDay(group.date, view.today)}</h2>
@@ -193,6 +202,27 @@
   }
   .empty p {
     color: var(--color-ink-muted);
+  }
+  .load-error {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-danger-soft);
+    color: var(--color-danger);
+    border-radius: var(--radius-md);
+    font-weight: var(--weight-medium);
+  }
+  .load-error p {
+    margin: 0;
+  }
+  .retry {
+    min-height: var(--tap-min);
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-md);
+    color: var(--color-danger);
+    font-weight: var(--weight-bold);
   }
   .past {
     margin-top: var(--space-5);

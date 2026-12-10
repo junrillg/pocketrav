@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { deleteAll, deletePast, getTicket, listTickets, saveTicket } from './storage';
+import { __setStoreForTest, deleteAll, deletePast, getTicket, listTickets, saveTicket } from './storage';
 import type { Ticket } from './types';
 
 const make = (id: string, startDate: string, endDate?: string): Ticket => ({
@@ -18,6 +18,18 @@ describe('storage', () => {
     expect(got).toMatchObject({ ...t, codes: [{ id: 'a-c', label: 'Adult' }] });
     expect(got!.codes[0].image).toBeInstanceOf(Blob);
     expect(got!.codes[0].image.size).toBe(10);
+    expect(got!.codes[0].image.type).toBe('image/png');
+  });
+
+  it('recovers from a lost connection by retrying on a fresh store', async () => {
+    await saveTicket(make('a', '2026-12-10'));
+    const broken = (() => Promise.reject(new Error('Connection to Indexed Database server lost'))) as never;
+    __setStoreForTest(broken);
+    expect((await getTicket('a'))?.id).toBe('a'); // retried on a fresh store
+
+    __setStoreForTest(broken);
+    await saveTicket(make('b', '2026-12-10')); // writes retry too
+    expect(await listTickets()).toHaveLength(2);
   });
 
   it('overwrites on the same id', async () => {

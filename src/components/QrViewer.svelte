@@ -18,13 +18,8 @@
 
   const link = $derived(safeLink(ticket?.link));
 
-  onMount(async () => {
-    // Not awaited: the QR must show immediately, the wake lock can arrive later.
-    void keepAwake().then((lock) => {
-      if (destroyed) lock();
-      else release = lock;
-    });
-
+  async function load() {
+    status = 'loading';
     try {
       const t = await getTicket(id);
       if (destroyed) return;
@@ -38,6 +33,15 @@
     } catch {
       if (!destroyed) status = 'error';
     }
+  }
+
+  onMount(() => {
+    // Not awaited: the QR must show immediately, the wake lock can arrive later.
+    void keepAwake().then((lock) => {
+      if (destroyed) lock();
+      else release = lock;
+    });
+    load();
   });
 
   onDestroy(() => {
@@ -80,6 +84,9 @@
       {#if status === 'missing'}This ticket is no longer on this phone.
       {:else if status === 'error'}Could not open this ticket.{/if}
     </p>
+    {#if status === 'error'}
+      <button class="retry" onclick={load}>Try again</button>
+    {/if}
   {/if}
 </div>
 
@@ -196,5 +203,10 @@
     padding: var(--space-5);
     font-size: var(--text-lg);
     text-align: center;
+  }
+  .retry {
+    align-self: center;
+    margin-bottom: var(--space-6);
+    border: 1px solid var(--color-qr-ink-muted);
   }
 </style>
