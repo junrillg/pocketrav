@@ -1,0 +1,43 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { deleteAll, deletePast, getTicket, listTickets, saveTicket } from './storage';
+import type { Ticket } from './types';
+
+const make = (id: string, startDate: string, endDate?: string): Ticket => ({
+  id, title: `Ticket ${id}`, provider: 'Test', startDate, endDate, time: '09:30',
+  link: 'https://example.com', note: 'n', createdAt: 1,
+  codes: [{ id: `${id}-c`, label: 'Adult', image: new Blob(['0123456789'], { type: 'image/png' }) }],
+});
+
+beforeEach(deleteAll);
+
+describe('storage', () => {
+  it('round-trips all fields, keeping the Blob', async () => {
+    const t = make('a', '2026-12-10', '2026-12-12');
+    await saveTicket(t);
+    const got = await getTicket('a');
+    expect(got).toMatchObject({ ...t, codes: [{ id: 'a-c', label: 'Adult' }] });
+    expect(got!.codes[0].image).toBeInstanceOf(Blob);
+    expect(got!.codes[0].image.size).toBe(10);
+  });
+
+  it('overwrites on the same id', async () => {
+    await saveTicket(make('a', '2026-12-10'));
+    await saveTicket({ ...make('a', '2026-12-10'), title: 'Changed' });
+    const all = await listTickets();
+    expect(all).toHaveLength(1);
+    expect(all[0].title).toBe('Changed');
+  });
+
+  it('deletePast removes only tickets ended before today and returns the count', async () => {
+    await saveTicket(make('old', '2026-12-09'));
+    await saveTicket(make('today', '2026-12-10'));
+    expect(await deletePast('2026-12-10')).toBe(1);
+    expect((await listTickets()).map((t) => t.id)).toEqual(['today']);
+  });
+
+  it('deleteAll empties the store', async () => {
+    await saveTicket(make('a', '2026-12-10'));
+    await deleteAll();
+    expect(await listTickets()).toEqual([]);
+  });
+});
