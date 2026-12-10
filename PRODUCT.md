@@ -31,14 +31,21 @@ Success: the right QR is on screen within a couple of seconds at the gate, with 
 ## Capabilities and Constraints
 
 - Four screens: date-grouped list (valid-today highlight, collapsed Past), add/edit form
-  with crop step, full-screen QR viewer, settings.
+  with provider picker and crop step, full-screen QR viewer, settings (appearance, cleanup).
 - iOS Safari / home-screen PWA only. No brightness control from the web; the user raises it.
 - System fonts only, no external fonts, images or CDNs. Nothing leaves the phone.
-- Providers appear as a plain text tag; no third-party logos or brand colours.
+- Providers show a tile next to their name. Booking platforms (Klook, KKday, Trip.com, Agoda,
+  Booking.com, Expedia, GetYourGuide, Viator, Asoview, KidZania, Airbnb, Hotels.com) get an
+  original monogram tile: short initials on a fixed brand-like colour. No real logo, logo shape or
+  wordmark is copied. Transport (Bus, Train, Flight, Ferry) gets a white line icon on the app
+  purple. Anything else is Custom: a name, an icon from ~45 travel line icons (Lucide, ISC) and a
+  tile colour from a small palette. Old free-text providers show a neutral ticket tile.
+- Appearance: System (default, follows the iPhone), Light or Dark, chosen in Settings and kept on
+  the phone. The QR viewer stays white in every theme.
 
 ## Brand Commitments
 
-Name: Pocketrav. Logo: a ticket with a QR code tucked into a pocket, in the app accent and ink (`public/favicon.svg`; full-bleed icon master `assets/icon.svg`).
+Name: Pocketrav. Accent: purple (`--color-accent`). Logo: a ticket with a QR code tucked into a pocket, on the purple accent with ink (`public/favicon.svg`; full-bleed icon master `assets/icon.svg`).
 
 ## Evidence on Hand
 

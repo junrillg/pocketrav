@@ -36,6 +36,8 @@ the code, in a date-ordered list on the phone itself.
 | **Several codes per ticket** | Swipe between codes, each with an optional label such as "Adult 1" or "Child". |
 | **Crop on save** | Pick a screenshot, crop it to the code. Only the crop is stored. |
 | **Ticket details** | Title, provider, start date, optional end date and time, optional booking link and note. |
+| **Provider icons** | Pick a booking platform (original monogram tiles in brand-like colours, no copied logos), a transport type, or your own name with one of ~45 travel icons and a colour. |
+| **Light, dark or system** | Settings > Appearance. The choice stays on the phone; QR codes always show on white. |
 | **Free the space** | Settings has "Clear past tickets" and "Delete all tickets". |
 
 It's built for iOS Safari and the Home Screen only. There are no accounts, no sync and no backend.
@@ -99,4 +101,4 @@ Cloudflare Pages, connected to this repository:
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Line icons are from [Lucide](https://lucide.dev) (ISC licence), bundled with the app.

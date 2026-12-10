@@ -9,10 +9,21 @@ records the direction and the reasons; it does not repeat the numbers.
   pressure. Scanability and native iOS expectations beat expression.
 - **Scene:** a gate or bus door, outdoors, bright light, one hand. That picks a light
   theme with near-black ink and large type. Dark mode exists for night use, by colour
-  tokens only.
-- **Colour strategy:** Restrained. Cool neutrals, one cobalt action accent, and one
-  green reserved only for "valid today". Red only for destructive actions. The green
-  never appears on buttons, so "today" can't be mistaken for "tap here".
+  tokens only. Settings > Appearance offers System (default), Light and Dark.
+- **Theming mechanism:** every themed colour token is `light-dark(light, dark)` in one `:root`
+  block; `color-scheme` picks the half. `public/theme.js` (external, the CSP forbids inline
+  scripts) runs in `<head>` before paint, reads `localStorage['pocketrav-theme']`, sets
+  `data-theme` only when Light or Dark is pinned, and points both `theme-color` metas at that
+  theme's ground. Settings calls `window.pocketravTheme.set()`.
+- **Colour strategy:** Restrained. Cool neutrals, one purple action accent (`#6a35d0` light,
+  `#b9a2ff` dark; >= 6.3:1 on every ground, on-accent text >= 6.9:1), and one green reserved
+  only for "valid today". Red only for destructive actions. The green never appears on
+  buttons or provider tiles, so "today" can't be mistaken for "tap here".
+- **Provider tiles:** the one place colour is plentiful, and it is contained in 40px rounded
+  squares (28px in the QR header). Brand presets: fixed brand-like ground with initials;
+  transport: purple ground, white Lucide line icon; custom: user icon + palette ground. The
+  glyph is white or ink, whichever contrasts more; every preset and swatch is >= 4.5:1
+  (unit-tested). Registry: `src/lib/providers.ts`; icons: `src/lib/icons.ts`.
 - **Type:** the iOS system face, iOS-like sizes (17px body, 34px large title). Titles
   in the list are 20px so a ticket is readable at arm's length. Tabular numerals so
   dates and times line up.
@@ -27,11 +38,16 @@ records the direction and the reasons; it does not repeat the numbers.
 - **QR viewer:** `--color-qr-bg` (pure white) in both themes, full bleed with
   `position: fixed; inset: 0`, crop centred as large as fits, label and close button
   outside the code area, clear of `--safe-*` insets.
+- **List rows:** provider tile at the left, then title, provider name, time/range, badge.
 - **Form:** inputs at `--text-md` (avoids iOS focus zoom), `--tap-min` height,
   `--color-border-strong` outlines. Save button `--tap-primary` tall, near the bottom.
-- **Settings:** destructive actions in `--color-danger`, each confirmed.
+  Provider is a radio-tile picker grouped Booking platforms / Transport / Custom; the selected
+  tile gets an accent border, `--color-accent-soft` ground and a check badge (not colour
+  alone). Custom reveals name, a 44px icon grid (selected icon fills with the chosen colour)
+  and round colour swatches (selected shows a check and an ink ring).
+- **Settings:** Appearance is a segmented control of real radios; the selected segment is
+  raised (`--color-thumb`, shadow, bold). Destructive actions in `--color-danger`, each confirmed.
 
 ## Not decided
 
-- App icon and logo (repo-presentation task).
 - Dynamic Type support (`font: -apple-system-body`) was skipped to keep layout predictable.
