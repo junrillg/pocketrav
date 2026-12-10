@@ -18,6 +18,7 @@ export default defineConfig({
         clientsClaim: true,
       },
       manifest: {
+        id: '/',
         name: 'Pocketrav',
         short_name: 'Pocketrav',
         display: 'standalone',

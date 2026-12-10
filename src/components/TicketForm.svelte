@@ -15,6 +15,7 @@
   const editing = id !== undefined;
   let loaded = $state(!editing);
   let notFound = $state(false);
+  let loadFailed = $state(false);
   let createdAt = Date.now();
 
   let title = $state('');
@@ -39,7 +40,14 @@
 
   onMount(async () => {
     if (id === undefined) return;
-    const t = await getTicket(id);
+    let t: Ticket | undefined;
+    try {
+      t = await getTicket(id);
+    } catch {
+      loadFailed = true;
+      loaded = true;
+      return;
+    }
     if (t) {
       createdAt = t.createdAt;
       title = t.title;
@@ -138,7 +146,9 @@
     <button class="plain" onclick={onDone}>Cancel</button>
   </header>
 
-  {#if notFound}
+  {#if loadFailed}
+    <p class="error" role="alert">Could not open this ticket. Cancel and try again.</p>
+  {:else if notFound}
     <p class="muted">This ticket no longer exists.</p>
   {:else if loaded}
     <form

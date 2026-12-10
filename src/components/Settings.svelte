@@ -9,6 +9,7 @@
   let persisted = $state<boolean>();
   let notice = $state('');
   let error = $state('');
+  const standalone = matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
 
   async function readStorage() {
     const usage = (await navigator.storage?.estimate?.())?.usage;
@@ -69,7 +70,7 @@
     {#if used}<p>{used}</p>{/if}
     {#if persisted}
       <p>Saved permanently on this phone</p>
-    {:else if persisted === false}
+    {:else if persisted === false && !standalone}
       <p>iOS may clear data if storage runs low — add Pocketrav to your Home Screen</p>
     {/if}
     <p class="muted">Deleting the app from your Home Screen removes all its data.</p>
