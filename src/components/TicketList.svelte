@@ -110,6 +110,11 @@
   button:active {
     background: var(--color-pressed);
   }
+  /* .row clips overflow (rounded corners), so draw the ring inside the button. */
+  .row button:focus-visible {
+    outline-offset: -3px;
+    box-shadow: inset var(--focus-ring);
+  }
   .open {
     flex: 1;
     min-width: 0;
