@@ -2,6 +2,8 @@
   import { onDestroy, onMount } from 'svelte';
   import { getTicket } from '../lib/storage';
   import { safeLink } from '../lib/ticket';
+  import { resolveProvider } from '../lib/providers';
+  import ProviderTile from './ProviderTile.svelte';
   import { keepAwake } from '../lib/wakelock';
   import type { Ticket } from '../lib/types';
 
@@ -59,7 +61,10 @@
 
 <div class="viewer">
   <header>
-    <h1>{ticket?.title ?? ''}</h1>
+    <div class="heading">
+      {#if ticket}<ProviderTile info={resolveProvider(ticket)} size="sm" />{/if}
+      <h1>{ticket?.title ?? ''}</h1>
+    </div>
     <button class="close" onclick={onClose}>Close</button>
   </header>
 
@@ -112,7 +117,15 @@
     gap: var(--space-3);
     padding: var(--space-1) var(--space-4);
   }
+  .heading {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
   h1 {
+    min-width: 0;
     font-size: var(--text-sm);
     font-weight: var(--weight-medium);
     color: var(--color-qr-ink-muted);

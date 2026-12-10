@@ -1,7 +1,5 @@
 import type { Ticket } from './types';
 
-export const PROVIDERS = ['Klook', 'KKday', 'Asoview', 'KidZania', 'Bus'];
-
 export const newId = (): string => crypto.randomUUID();
 
 export function safeLink(url?: string): string | undefined {
