@@ -3,6 +3,7 @@
   import TicketForm from './components/TicketForm.svelte';
   import QrViewer from './components/QrViewer.svelte';
   import TicketList from './components/TicketList.svelte';
+  import Settings from './components/Settings.svelte';
   import { listTickets } from './lib/storage';
   import type { Ticket } from './lib/types';
 
@@ -52,16 +53,5 @@
     <QrViewer id={view.id} onClose={() => go({ name: 'list' })} />
   {/key}
 {:else}
-  <!-- Placeholder: Task 10 replaces this with settings. -->
-  <main class="app-shell">
-    <h1>{view.name}</h1>
-    <button onclick={() => go({ name: 'list' })}>Back</button>
-  </main>
+  <Settings onClose={() => go({ name: 'list' })} onChanged={refresh} />
 {/if}
-
-<style>
-  h1 {
-    font-size: var(--text-2xl);
-    font-weight: var(--weight-bold);
-  }
-</style>
