@@ -15,6 +15,12 @@
   let ticket = $state<Ticket>();
   let slides = $state<Slide[]>([]);
   let index = $state(0);
+  let strip = $state<HTMLElement>();
+  let picker = $state<HTMLElement>();
+
+  $effect(() => {
+    picker?.children[index]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  });
   let destroyed = false;
   let release: (() => void) | undefined;
 
@@ -57,6 +63,13 @@
     if (strip.clientWidth === 0) return;
     index = Math.min(Math.max(Math.round(strip.scrollLeft / strip.clientWidth), 0), slides.length - 1);
   }
+
+  function show(i: number) {
+    if (!strip) return;
+    index = i;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    strip.scrollTo({ left: i * strip.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
+  }
 </script>
 
 <div class="viewer">
@@ -69,7 +82,7 @@
   </header>
 
   {#if status === 'ready'}
-    <div class="strip" onscroll={onScroll}>
+    <div class="strip" bind:this={strip} onscroll={onScroll}>
       {#each slides as s, i (s.id)}
         <figure class="slide">
           <img src={s.url} alt={s.label || `QR code ${i + 1}`} />
@@ -77,6 +90,18 @@
         </figure>
       {/each}
     </div>
+
+    {#if slides.length > 1}
+      <nav class="picker" bind:this={picker} aria-label="Codes">
+        {#each slides as s, i (s.id)}
+          <button
+            class="chip"
+            aria-current={i === index ? 'true' : undefined}
+            onclick={() => show(i)}
+          >{s.label || `Code ${i + 1}`}</button>
+        {/each}
+      </nav>
+    {/if}
 
     <footer>
       {#if slides.length > 1}<span class="count">{index + 1} / {slides.length}</span>{/if}
@@ -188,6 +213,34 @@
     text-align: center;
     color: var(--color-qr-ink-muted);
     overflow-wrap: anywhere;
+  }
+  .picker {
+    display: flex;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4) 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    justify-content: safe center;
+  }
+  .picker::-webkit-scrollbar {
+    display: none;
+  }
+  .chip {
+    flex: 0 0 auto;
+    max-width: 14rem;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--color-qr-ink-muted);
+    border-radius: 999px;
+    font-weight: var(--weight-medium);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .chip[aria-current='true'] {
+    background: var(--color-qr-ink);
+    border-color: var(--color-qr-ink);
+    color: var(--color-qr-bg);
+    font-weight: var(--weight-bold);
   }
   footer {
     display: flex;

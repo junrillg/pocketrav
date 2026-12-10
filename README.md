@@ -35,7 +35,7 @@ the code, in a date-ordered list on the phone itself.
 |---|---|
 | **Date-ordered list** | Tickets grouped by date, upcoming first. Tickets valid today are highlighted. Past tickets collapse into their own section. |
 | **Full-screen QR** | One tap shows the code as large as it fits, centred on pure white, in light and dark mode. The screen stays awake while it's open, where iOS supports it. |
-| **Several codes per ticket** | Swipe between codes, each with an optional label such as "Adult 1" or "Child". |
+| **Several codes per ticket** | Swipe between codes, or tap a code's button to jump straight to it. Each code can have a label such as "Adult 1" or "Child". |
 | **Crop on save** | Pick a screenshot, crop it to the code. Only the crop is stored. |
 | **Ticket details** | Title, provider, start date, optional end date and time, optional booking link and note. |
 | **Provider icons** | Pick a booking platform (original monogram tiles in brand-like colours, no copied logos), a transport type, or your own name with one of ~45 travel icons and a colour. |
