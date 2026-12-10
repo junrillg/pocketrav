@@ -1,0 +1,57 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+> Written from the approved spec (`docs/superpowers/specs/2026-12-10-pocketrav-design.md`)
+> and the Task 6 brief. No interview round was possible; facts marked *(inferred)* are
+> the builder's reading and should be confirmed by the owner.
+
+## Platform
+
+web
+
+## Users
+
+One person, the owner, showing their own trip tickets (bus, theme parks, activity
+bookings) at a gate or on a bus. Usually outdoors, often in bright sun, phone in one
+hand, sometimes with kids or bags in the other *(inferred)*.
+
+## Product Purpose
+
+One place on the iPhone for every trip ticket's QR. The list shows tickets by date with
+today's valid tickets highlighted; one tap shows the QR full screen on white, offline.
+Success: the right QR is on screen within a couple of seconds at the gate, with no signal.
+
+## Operating Context
+
+- Installed to the iPhone home screen and used offline.
+- Tickets come from screenshots of provider apps or emails, cropped to the code on save.
+- Gate staff scan the screen, so the QR view is pure white and nothing sits on the code.
+
+## Capabilities and Constraints
+
+- Four screens: date-grouped list (valid-today highlight, collapsed Past), add/edit form
+  with crop step, full-screen QR viewer, settings.
+- iOS Safari / home-screen PWA only. No brightness control from the web; the user raises it.
+- System fonts only, no external fonts, images or CDNs. Nothing leaves the phone.
+- Providers appear as a plain text tag; no third-party logos or brand colours.
+
+## Brand Commitments
+
+Name: Pocketrav. No logo yet (comes later via repo-presentation).
+
+## Evidence on Hand
+
+No real tickets in the repo, ever. Demo content uses made-up bookings.
+
+## Product Principles
+
+1. The QR viewer wins every trade-off: fast, white, nothing on top of the code.
+2. Findable in one glance: today's tickets stand out from everything else.
+3. One-handed: primary actions sit within thumb reach and are large.
+4. Private by construction: no network, no tracking.
+
+## Accessibility & Inclusion
+
+Readable in sunlight: body text ≥4.5:1 (most pairs are far higher), 44px minimum tap
+targets, no pinch-zoom lock, reduced-motion respected *(inferred standard: WCAG 2.2 AA)*.
