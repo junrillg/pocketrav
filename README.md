@@ -15,11 +15,13 @@
 </p>
 
 <p align="center">
-  <img src="assets/screenshot-list.png" width="300" alt="Ticket list grouped by date, with two tickets highlighted as valid today">
+  <img src="assets/screenshot-list.png" width="240" alt="Ticket list in the light theme, grouped by date, with two tickets highlighted as valid today and a coloured provider tile on each">
   &nbsp;
-  <img src="assets/screenshot-qr.png" width="300" alt="Full-screen QR code on white, labelled Adult 1, code 1 of 2">
+  <img src="assets/screenshot-list-dark.png" width="240" alt="The same ticket list in the dark theme">
+  &nbsp;
+  <img src="assets/screenshot-qr.png" width="240" alt="Full-screen QR code on white with the provider tile in the header, labelled Adult 1, code 1 of 2">
 </p>
-<p align="center"><sub>The list and the QR viewer, running the production build with made-up tickets.</sub></p>
+<p align="center"><sub>The list in light and dark, and the QR viewer, running the production build with made-up tickets.</sub></p>
 
 ## Why
 
