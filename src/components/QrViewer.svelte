@@ -19,9 +19,11 @@
   const link = $derived(safeLink(ticket?.link));
 
   onMount(async () => {
-    const lock = await keepAwake();
-    if (destroyed) lock();
-    else release = lock;
+    // Not awaited: the QR must show immediately, the wake lock can arrive later.
+    void keepAwake().then((lock) => {
+      if (destroyed) lock();
+      else release = lock;
+    });
 
     try {
       const t = await getTicket(id);
@@ -46,7 +48,8 @@
 
   function onScroll(e: Event) {
     const strip = e.currentTarget as HTMLElement;
-    index = Math.round(strip.scrollLeft / strip.clientWidth);
+    if (strip.clientWidth === 0) return;
+    index = Math.min(Math.max(Math.round(strip.scrollLeft / strip.clientWidth), 0), slides.length - 1);
   }
 </script>
 
