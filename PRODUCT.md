@@ -14,7 +14,7 @@ web
 
 One person, the owner, showing their own trip tickets (bus, theme parks, activity
 bookings) at a gate or on a bus. Usually outdoors, often in bright sun, phone in one
-hand, sometimes with kids or bags in the other *(inferred)*.
+hand *(inferred)*.
 
 ## Product Purpose
 

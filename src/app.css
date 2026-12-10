@@ -22,6 +22,7 @@
   --color-ink-muted: #4a5568;     /* secondary text (dates, provider), 6.8:1 on bg */
   --color-border: #d5dbe3;        /* hairline dividers (decorative only) */
   --color-border-strong: #8a94a3; /* input and control outlines, 3:1 on surface */
+  --color-pressed: #dfe4ec;       /* :active feedback on tappable rows/buttons (tap highlight is off) */
 
   /* ---- Colour: action accent ------------------------------------------ */
   --color-accent: #1747d1;        /* buttons, links, focus ring */
@@ -95,6 +96,7 @@
     --color-ink-muted: #a3adbb;
     --color-border: #2a3340;
     --color-border-strong: #5c6878;
+    --color-pressed: #232c39;
     --color-accent: #6f93ff;
     --color-on-accent: #0b0f15;
     --color-today: #3ddc84;
@@ -156,7 +158,7 @@ button {
 }
 
 :focus-visible {
-  outline: none;
+  outline: 3px solid transparent; /* shows as a real outline in forced-colors mode */
   box-shadow: var(--focus-ring);
 }
 
