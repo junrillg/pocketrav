@@ -16,6 +16,12 @@ describe('validateTicket', () => {
     expect(validateTicket(valid({ provider: 'Night market tour', providerIcon: 'food', providerColor: 'amber' }))).toEqual([]));
   it('rejects a custom provider with no name', () =>
     expect(validateTicket(valid({ provider: ' ', providerIcon: 'food' }))).toEqual(['Add a provider']));
+  it('rejects a custom provider named like a preset', () =>
+    expect(validateTicket(valid({ provider: 'kkDAY', providerIcon: 'food', providerColor: 'red' }))).toEqual([
+      'Pick "KKday" from the list, or use another name',
+    ]));
+  it('accepts an old free-text provider with no icon or colour', () =>
+    expect(validateTicket(valid({ provider: 'Local operator' }))).toEqual([]));
   it('rejects whitespace provider', () => expect(validateTicket(valid({ provider: '  ' }))).toEqual(['Add a provider']));
   it('rejects missing start date', () => expect(validateTicket(valid({ startDate: '' }))).toEqual(['Pick a date']));
   it('rejects end before start', () =>

@@ -1,3 +1,4 @@
+import { findPreset } from './providers';
 import type { Ticket } from './types';
 
 export const newId = (): string => crypto.randomUUID();
@@ -16,6 +17,9 @@ export function validateTicket(t: Ticket): string[] {
   const errors: string[] = [];
   if (!t.title.trim()) errors.push('Add a title');
   if (!t.provider.trim()) errors.push('Add a provider');
+  // A custom icon/colour on a preset name would be silently ignored (the preset wins).
+  const preset = (t.providerIcon || t.providerColor) && findPreset(t.provider);
+  if (preset) errors.push(`Pick "${preset.name}" from the list, or use another name`);
   if (!t.startDate) errors.push('Pick a date');
   if (t.startDate && t.endDate && t.endDate < t.startDate) errors.push('End date is before the start date');
   if (t.codes.length === 0) errors.push('Add at least one code');

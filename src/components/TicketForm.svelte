@@ -30,8 +30,9 @@
   const CUSTOM = 'custom';
   let choice = $state('');
   let customName = $state('');
-  let customIcon = $state<string>('ticket');
-  let customColor = $state(DEFAULT_SWATCH);
+  // undefined = not picked: an old free-text ticket keeps its neutral tile until the user picks.
+  let customIcon = $state<string | undefined>('ticket');
+  let customColor = $state<string | undefined>(DEFAULT_SWATCH);
   const customTile = $derived(resolveProvider({ provider: '', providerIcon: customIcon, providerColor: customColor }));
   let startDate = $state('');
   let endDate = $state('');
@@ -70,8 +71,8 @@
       } else {
         choice = CUSTOM;
         customName = t.provider;
-        customIcon = t.providerIcon ?? 'ticket';
-        customColor = t.providerColor ?? DEFAULT_SWATCH;
+        customIcon = t.providerIcon;
+        customColor = t.providerColor;
       }
       startDate = t.startDate;
       endDate = t.endDate ?? '';
@@ -341,6 +342,7 @@
   }
   .field {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-1);
     min-width: 0;
   }
@@ -351,7 +353,7 @@
   }
   .pair {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-3);
   }
   input[type='text'],
@@ -370,6 +372,10 @@
   }
   textarea {
     resize: vertical;
+  }
+  input[type='date'] {
+    width: 100%;
+    min-width: 0;
   }
 
   /* ---- Provider picker ----------------------------------------------- */

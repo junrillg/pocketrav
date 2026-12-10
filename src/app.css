@@ -19,6 +19,7 @@
      color-scheme alone decides which half is used. */
   color-scheme: light dark;
 
+  /* Vite's lightningcss lowers light-dark() to --lightningcss-light/dark toggles for older Safari; don't set build.cssTarget to esnext. */
   /* ---- Colour: surfaces and ink ----------------------- light | dark ---- */
   --color-bg: light-dark(#f2f4f7, #0b0f15);            /* page ground */
   --color-surface: light-dark(#ffffff, #161c25);       /* rows, inputs, sheets */
@@ -52,7 +53,7 @@
   --tile-sm: 28px;     /* QR viewer header */
   --tile-md: 40px;     /* list rows, form picker */
   --tile-radius: 10px; /* rounded square, a step under --radius-md */
-  --tile-edge: inset 0 0 0 1px rgb(255 255 255 / 0.08); /* keeps dark tiles off dark surfaces */
+  --tile-edge: inset 0 0 0 1px light-dark(rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.18)); /* separates dark tiles and swatches from a dark surface */
 
   /* QR viewer: ALWAYS pure white, in light AND dark mode. Never override. */
   --color-qr-bg: #ffffff;
